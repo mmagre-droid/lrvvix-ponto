@@ -462,6 +462,8 @@ except (FileNotFoundError, KeyError):
 # Bloqueia qualquer conexão acidental com o banco antigo ou outro projeto.
 if SUPABASE_URL != "https://qfixxcypvthewjjskdw.supabase.co":
   st.error("URL INCORRETA: CONFIGURE O BANCO EXCLUSIVO LRVIX PONTO NOS SECRETS.")
+  st.write("URL RECEBIDA:", repr(SUPABASE_URL))
+  st.write("TOTAL DE CARACTERES:", len(SUPABASE_URL))
   st.stop()
 if not SUPABASE_KEY:
   st.error("CONFIGURE A CHAVE PRIVADA DO LRVIX PONTO NOS SECRETS.")
