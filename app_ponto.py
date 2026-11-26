@@ -228,15 +228,8 @@ def validar_geolocalizacao(posicao, configuracao):
 
 # --- MODELO MISTO: REGRAS PERSISTIDAS NO SUPABASE ---
 def cliente_geo():
-  """Cliente exclusivamente servidor; a chave de serviço nunca vai ao navegador."""
-  try:
-    chave = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or st.secrets.get("SUPABASE_SERVICE_ROLE_KEY")
-    url = os.environ.get("SUPABASE_URL") or st.secrets.get("SUPABASE_URL")
-  except (FileNotFoundError, KeyError):
-    return None
-  if not chave or not url:
-    return None
-  return create_client(str(url), str(chave))
+  """Utiliza a mesma conexão privada do banco LRVIX PONTO."""
+  return supabase
 
 
 def geo_dados():
@@ -458,10 +451,26 @@ def seletor_data_html5(label: str, key: str):
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# --- CONFIGURAÇÕES DO SUPABASE ---
-SUPABASE_URL = "https://ozcgilhxomoyqaejwyrs.supabase.co"
-SUPABASE_KEY = "sb_publishable_lrV26hcUDDuUpG0_pXSmFQ_S2T35_ZK"
-supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+# --- CONFIGURAÇÕES DO SUPABASE | EXCLUSIVO LRVIX PONTO ---
+try:
+  SUPABASE_URL = str(st.secrets["SUPABASE_URL"]).strip().rstrip("/")
+  SUPABASE_KEY = str(st.secrets.get("SUPABASE_SERVICE_ROLE_KEY") or st.secrets.get("SUPABASE_KEY") or "").strip()
+except (FileNotFoundError, KeyError):
+  st.error("CONFIGURE OS SECRETS DO LRVIX PONTO.")
+  st.stop()
+
+# Bloqueia qualquer conexão acidental com o banco antigo ou outro projeto.
+if SUPABASE_URL != "https://qfixxcypvthewjjskdw.supabase.co":
+  st.error("URL INCORRETA: CONFIGURE O BANCO EXCLUSIVO LRVIX PONTO NOS SECRETS.")
+  st.stop()
+if not SUPABASE_KEY:
+  st.error("CONFIGURE A CHAVE PRIVADA DO LRVIX PONTO NOS SECRETS.")
+  st.stop()
+try:
+  supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+except Exception:
+  st.error("NÃO FOI POSSÍVEL INICIALIZAR A CONEXÃO COM O LRVIX PONTO.")
+  st.stop()
 
 # --- CONFIGURAÇÃO DO TELEGRAM ---
 def obter_token_telegram():
